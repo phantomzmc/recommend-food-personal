@@ -1,0 +1,80 @@
+import 'package:dio/dio.dart';
+import 'package:get_it/get_it.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../data/datasources/remote/api_client.dart';
+import '../../data/datasources/remote/user_remote_datasource.dart';
+import '../../data/datasources/remote/food_remote_datasource.dart';
+import '../../data/repositories/user_repository_impl.dart';
+import '../../data/repositories/food_repository_impl.dart';
+import '../../domain/repositories/user_repository.dart';
+import '../../domain/repositories/food_repository.dart';
+import '../../domain/usecases/create_user.dart';
+import '../../domain/usecases/login_user.dart';
+import '../../domain/usecases/get_user.dart';
+import '../../domain/usecases/create_profile.dart';
+import '../../domain/usecases/get_profile.dart';
+import '../../domain/usecases/get_food_recommendations.dart';
+import '../../domain/usecases/get_all_food_recommendations.dart';
+import '../../domain/usecases/search_foods.dart';
+import '../../presentation/bloc/user/user_bloc.dart';
+import '../../presentation/bloc/food/food_bloc.dart';
+
+final GetIt sl = GetIt.instance;
+
+Future<void> initializeDependencies() async {
+  // External dependencies
+  final sharedPreferences = await SharedPreferences.getInstance();
+  sl.registerLazySingleton(() => sharedPreferences);
+
+  final dio = Dio(
+    BaseOptions(
+      baseUrl: 'http://localhost:8080/api/v1',
+      connectTimeout: const Duration(seconds: 5),
+      receiveTimeout: const Duration(seconds: 3),
+    ),
+  );
+  sl.registerLazySingleton(() => dio);
+
+  // Core
+  sl.registerLazySingleton(() => ApiClient(sl()));
+
+  // Data sources
+  sl.registerLazySingleton<UserRemoteDataSource>(
+    () => UserRemoteDataSourceImpl(sl()),
+  );
+  sl.registerLazySingleton<FoodRemoteDataSource>(
+    () => FoodRemoteDataSourceImpl(sl()),
+  );
+
+  // Repositories
+  sl.registerLazySingleton<UserRepository>(() => UserRepositoryImpl(sl()));
+  sl.registerLazySingleton<FoodRepository>(() => FoodRepositoryImpl(sl()));
+
+  // Use cases
+  sl.registerLazySingleton(() => CreateUser(sl()));
+  sl.registerLazySingleton(() => LoginUser(sl()));
+  sl.registerLazySingleton(() => GetUser(sl()));
+  sl.registerLazySingleton(() => CreateProfile(sl()));
+  sl.registerLazySingleton(() => GetProfile(sl()));
+  sl.registerLazySingleton(() => GetFoodRecommendations(sl()));
+  sl.registerLazySingleton(() => GetAllFoodRecommendations(sl()));
+  sl.registerLazySingleton(() => SearchFoods(sl()));
+
+  // Blocs
+  sl.registerFactory(
+    () => UserBloc(
+      createUser: sl(),
+      loginUser: sl(),
+      getUser: sl(),
+      createProfile: sl(),
+      getProfile: sl(),
+    ),
+  );
+  sl.registerFactory(
+    () => FoodBloc(
+        getFoodRecommendations: sl(),
+        searchFoods: sl(),
+        getAllFoodRecommendations: sl()),
+  );
+}
