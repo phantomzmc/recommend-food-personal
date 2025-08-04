@@ -108,3 +108,72 @@ func (h *UserHandler) GetProfile(c *fiber.Ctx) error {
 
 	return c.JSON(profile)
 }
+
+func (h *UserHandler) UpdateProfile(c *fiber.Ctx) error {
+	userIDStr := c.Params("id")
+	userID, err := uuid.Parse(userIDStr)
+	if err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "Invalid user ID",
+		})
+	}
+
+	var req usecases.CreateProfileRequest
+	if err := c.BodyParser(&req); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "Invalid request body",
+		})
+	}
+
+	req.UserID = userID
+
+	// Check if profile exists, if yes update, if no create
+	existingProfile, err := h.userUseCase.GetProfile(c.Context(), userID)
+	if err != nil {
+		// Profile doesn't exist, create new one
+		profile, err := h.userUseCase.CreateProfile(c.Context(), req)
+		if err != nil {
+			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+				"error": err.Error(),
+			})
+		}
+		return c.JSON(profile)
+	}
+
+	// Profile exists, update it
+	existingProfile.Age = req.Age
+	existingProfile.Gender = req.Gender
+	existingProfile.Height = req.Height
+	existingProfile.Weight = req.Weight
+	existingProfile.ActivityLevel = req.ActivityLevel
+	existingProfile.DietaryPreferences = req.DietaryPreferences
+	existingProfile.Allergies = req.Allergies
+	existingProfile.CulturalPreferences = req.CulturalPreferences
+	existingProfile.HealthGoals = req.HealthGoals
+
+	if err := h.userUseCase.UpdateProfile(c.Context(), existingProfile); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": err.Error(),
+		})
+	}
+
+	return c.JSON(existingProfile)
+}
+
+func (h *UserHandler) RefreshToken(c *fiber.Ctx) error {
+	var req usecases.RefreshTokenRequest
+	if err := c.BodyParser(&req); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "Invalid request body",
+		})
+	}
+
+	response, err := h.userUseCase.RefreshToken(c.Context(), req)
+	if err != nil {
+		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{
+			"error": err.Error(),
+		})
+	}
+
+	return c.JSON(response)
+}

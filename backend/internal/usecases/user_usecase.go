@@ -6,6 +6,7 @@ import (
 
 	"personalized-food-backend/internal/domain/entities"
 	"personalized-food-backend/internal/domain/repositories"
+	"personalized-food-backend/internal/utils"
 
 	"github.com/google/uuid"
 	"golang.org/x/crypto/bcrypt"
@@ -36,8 +37,9 @@ type LoginRequest struct {
 }
 
 type LoginResponse struct {
-	User  *entities.User `json:"user"`
-	Token string         `json:"token"`
+	User         *entities.User `json:"user"`
+	Token        string         `json:"token"`
+	RefreshToken string         `json:"refresh_token"`
 }
 
 type CreateProfileRequest struct {
@@ -51,6 +53,15 @@ type CreateProfileRequest struct {
 	Allergies           []string  `json:"allergies"`
 	CulturalPreferences []string  `json:"cultural_preferences"`
 	HealthGoals         []string  `json:"health_goals"`
+}
+
+type RefreshTokenRequest struct {
+	RefreshToken string `json:"refresh_token"`
+}
+
+type RefreshTokenResponse struct {
+	Token        string `json:"token"`
+	RefreshToken string `json:"refresh_token"`
 }
 
 func (uc *UserUseCase) CreateUser(ctx context.Context, req CreateUserRequest) (*CreateUserResponse, error) {
@@ -89,12 +100,21 @@ func (uc *UserUseCase) Login(ctx context.Context, req LoginRequest) (*LoginRespo
 		return nil, errors.New("invalid credentials")
 	}
 
-	// TODO: Generate JWT token
-	token := "mock-jwt-token"
+	// Generate JWT tokens
+	token, err := utils.GenerateToken(user.ID, user.Email)
+	if err != nil {
+		return nil, errors.New("failed to generate token")
+	}
+
+	refreshToken, err := utils.GenerateRefreshToken(user.ID, user.Email)
+	if err != nil {
+		return nil, errors.New("failed to generate refresh token")
+	}
 
 	return &LoginResponse{
-		User:  user,
-		Token: token,
+		User:         user,
+		Token:        token,
+		RefreshToken: refreshToken,
 	}, nil
 }
 
@@ -129,4 +149,27 @@ func (uc *UserUseCase) GetProfile(ctx context.Context, userID uuid.UUID) (*entit
 
 func (uc *UserUseCase) UpdateProfile(ctx context.Context, profile *entities.UserProfile) error {
 	return uc.userRepo.UpdateProfile(ctx, profile)
+}
+
+func (uc *UserUseCase) RefreshToken(ctx context.Context, req RefreshTokenRequest) (*RefreshTokenResponse, error) {
+	claims, err := utils.ValidateToken(req.RefreshToken)
+	if err != nil {
+		return nil, errors.New("invalid refresh token")
+	}
+
+	// Generate new tokens
+	token, err := utils.GenerateToken(claims.UserID, claims.Email)
+	if err != nil {
+		return nil, errors.New("failed to generate token")
+	}
+
+	refreshToken, err := utils.GenerateRefreshToken(claims.UserID, claims.Email)
+	if err != nil {
+		return nil, errors.New("failed to generate refresh token")
+	}
+
+	return &RefreshTokenResponse{
+		Token:        token,
+		RefreshToken: refreshToken,
+	}, nil
 }

@@ -7,6 +7,7 @@ import (
 	"personalized-food-backend/internal/handlers"
 	"personalized-food-backend/internal/infrastructure/database"
 	"personalized-food-backend/internal/infrastructure/repositories"
+	"personalized-food-backend/internal/middleware"
 	"personalized-food-backend/internal/usecases"
 
 	"github.com/gofiber/fiber/v2"
@@ -63,13 +64,19 @@ func main() {
 	// API routes
 	api := app.Group("/api/v1")
 
-	// User routes
+	// Auth routes (public)
+	auth := api.Group("/auth")
+	auth.Post("/register", userHandler.Register)
+	auth.Post("/login", userHandler.Login)
+	auth.Post("/refresh", userHandler.RefreshToken)
+
+	// User routes (protected)
 	users := api.Group("/users")
-	users.Post("/register", userHandler.Register)
-	users.Post("/login", userHandler.Login)
+	users.Use(middleware.AuthMiddleware()) // Protect all user routes
 	users.Get("/:id", userHandler.GetUser)
 	users.Post("/:id/profile", userHandler.CreateProfile)
 	users.Get("/:id/profile", userHandler.GetProfile)
+	users.Put("/:id/profile", userHandler.UpdateProfile)
 
 	// Food routes
 	foods := api.Group("/foods")
