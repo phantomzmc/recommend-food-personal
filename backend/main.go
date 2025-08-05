@@ -79,11 +79,14 @@ func main() {
 	users.Put("/:id/profile", userHandler.UpdateProfile)
 
 	// Food routes
+	food := api.Group("/food")
+	food.Get("/:id", foodHandler.GetFood)
+
+	// Foods routes
 	foods := api.Group("/foods")
 	foods.Post("/", foodHandler.CreateFood)
 	foods.Get("/", foodHandler.GetAllFoods)
 	foods.Get("/search", foodHandler.SearchFoods)
-	foods.Get("/:id", foodHandler.GetFood)
 	foods.Get("/recommendations", foodHandler.GetRecommendations)
 
 	// Feedback routes
