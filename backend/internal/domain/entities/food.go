@@ -43,3 +43,13 @@ type FoodRecommendation struct {
 	Reasoning      []string  `json:"reasoning"`
 	MealType       string    `json:"meal_type"`
 }
+
+type FoodFeedback struct {
+	ID        uuid.UUID `json:"id"`
+	UserID    uuid.UUID `json:"user_id"`
+	FoodID    uuid.UUID `json:"food_id"`
+	Rating    int       `json:"rating"` // 1-5 stars
+	Comment   string    `json:"comment,omitempty"`
+	MealType  string    `json:"meal_type"`
+	CreatedAt time.Time `json:"created_at"`
+}

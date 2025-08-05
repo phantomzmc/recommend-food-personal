@@ -137,6 +137,69 @@ func (r *foodRepositoryImpl) Delete(ctx context.Context, id uuid.UUID) error {
 	return r.db.WithContext(ctx).Delete(&models.Food{}, "id = ?", id).Error
 }
 
+func (r *foodRepositoryImpl) CreateFeedback(ctx context.Context, feedback *entities.FoodFeedback) error {
+	dbFeedback := &models.FoodFeedback{
+		ID:       feedback.ID,
+		UserID:   feedback.UserID,
+		FoodID:   feedback.FoodID,
+		Rating:   feedback.Rating,
+		Comment:  feedback.Comment,
+		MealType: feedback.MealType,
+	}
+
+	if err := r.db.WithContext(ctx).Create(dbFeedback).Error; err != nil {
+		return err
+	}
+
+	feedback.ID = dbFeedback.ID
+	feedback.CreatedAt = dbFeedback.CreatedAt
+	return nil
+}
+
+func (r *foodRepositoryImpl) GetFeedbackByUser(ctx context.Context, userID uuid.UUID) ([]entities.FoodFeedback, error) {
+	var dbFeedbacks []models.FoodFeedback
+	if err := r.db.WithContext(ctx).Where("user_id = ?", userID).Find(&dbFeedbacks).Error; err != nil {
+		return nil, err
+	}
+
+	feedbacks := make([]entities.FoodFeedback, len(dbFeedbacks))
+	for i, dbFeedback := range dbFeedbacks {
+		feedbacks[i] = entities.FoodFeedback{
+			ID:        dbFeedback.ID,
+			UserID:    dbFeedback.UserID,
+			FoodID:    dbFeedback.FoodID,
+			Rating:    dbFeedback.Rating,
+			Comment:   dbFeedback.Comment,
+			MealType:  dbFeedback.MealType,
+			CreatedAt: dbFeedback.CreatedAt,
+		}
+	}
+
+	return feedbacks, nil
+}
+
+func (r *foodRepositoryImpl) GetFeedbackByFood(ctx context.Context, foodID uuid.UUID) ([]entities.FoodFeedback, error) {
+	var dbFeedbacks []models.FoodFeedback
+	if err := r.db.WithContext(ctx).Where("food_id = ?", foodID).Find(&dbFeedbacks).Error; err != nil {
+		return nil, err
+	}
+
+	feedbacks := make([]entities.FoodFeedback, len(dbFeedbacks))
+	for i, dbFeedback := range dbFeedbacks {
+		feedbacks[i] = entities.FoodFeedback{
+			ID:        dbFeedback.ID,
+			UserID:    dbFeedback.UserID,
+			FoodID:    dbFeedback.FoodID,
+			Rating:    dbFeedback.Rating,
+			Comment:   dbFeedback.Comment,
+			MealType:  dbFeedback.MealType,
+			CreatedAt: dbFeedback.CreatedAt,
+		}
+	}
+
+	return feedbacks, nil
+}
+
 func (r *foodRepositoryImpl) mapToEntity(dbFood *models.Food) (*entities.Food, error) {
 	var nutritionalInfo entities.NutritionalInfo
 	if err := json.Unmarshal(dbFood.NutritionalInfo, &nutritionalInfo); err != nil {

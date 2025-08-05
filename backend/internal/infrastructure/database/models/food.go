@@ -29,3 +29,21 @@ func (f *Food) BeforeCreate(tx *gorm.DB) error {
 	}
 	return nil
 }
+
+type FoodFeedback struct {
+	ID        uuid.UUID `gorm:"type:uuid;primary_key;default:gen_random_uuid()" json:"id"`
+	UserID    uuid.UUID `gorm:"type:uuid;not null" json:"user_id"`
+	FoodID    uuid.UUID `gorm:"type:uuid;not null" json:"food_id"`
+	Rating    int       `gorm:"check:rating >= 1 AND rating <= 5" json:"rating"`
+	Comment   string    `json:"comment"`
+	MealType  string    `json:"meal_type"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+func (f *FoodFeedback) BeforeCreate(tx *gorm.DB) error {
+	if f.ID == uuid.Nil {
+		f.ID = uuid.New()
+	}
+	return nil
+}

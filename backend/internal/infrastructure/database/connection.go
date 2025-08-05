@@ -44,6 +44,7 @@ func Migrate() {
 		&models.User{},
 		&models.UserProfile{},
 		&models.Food{},
+		&models.FoodFeedback{},
 	)
 
 	if err != nil {

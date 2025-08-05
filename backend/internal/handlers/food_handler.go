@@ -133,3 +133,43 @@ func (h *FoodHandler) GetRecommendations(c *fiber.Ctx) error {
 		"meal_type":       mealType,
 	})
 }
+
+func (h *FoodHandler) SubmitFeedback(c *fiber.Ctx) error {
+	var req usecases.SubmitFeedbackRequest
+	if err := c.BodyParser(&req); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "Invalid request body",
+		})
+	}
+
+	feedback, err := h.foodUseCase.SubmitFeedback(c.Context(), req)
+	if err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": err.Error(),
+		})
+	}
+
+	return c.Status(fiber.StatusCreated).JSON(feedback)
+}
+
+func (h *FoodHandler) GetUserFeedback(c *fiber.Ctx) error {
+	userIDStr := c.Params("userId")
+	userID, err := uuid.Parse(userIDStr)
+	if err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "Invalid user ID",
+		})
+	}
+
+	feedback, err := h.foodUseCase.GetUserFeedback(c.Context(), userID)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"error": err.Error(),
+		})
+	}
+
+	return c.JSON(fiber.Map{
+		"feedback": feedback,
+		"count":    len(feedback),
+	})
+}

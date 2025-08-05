@@ -83,8 +83,12 @@ func main() {
 	foods.Post("/", foodHandler.CreateFood)
 	foods.Get("/", foodHandler.GetAllFoods)
 	foods.Get("/search", foodHandler.SearchFoods)
-	// foods.Get("/:id", foodHandler.GetFood)
+	foods.Get("/:id", foodHandler.GetFood)
 	foods.Get("/recommendations", foodHandler.GetRecommendations)
+
+	// Feedback routes
+	foods.Post("/feedback", foodHandler.SubmitFeedback)
+	foods.Get("/feedback/user/:userId", foodHandler.GetUserFeedback)
 
 	// Start server
 	port := getPort()
