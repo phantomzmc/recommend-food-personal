@@ -1,98 +1,157 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 import '../../../domain/usecases/create_user.dart';
 import '../../../domain/usecases/login_user.dart';
-import '../../../domain/usecases/get_user.dart';
-import '../../../domain/usecases/create_profile.dart';
 import '../../../domain/usecases/get_profile.dart';
+import '../../../domain/usecases/create_profile.dart';
+import '../../../domain/repositories/user_repository.dart';
 import 'user_event.dart';
 import 'user_state.dart';
 
 class UserBloc extends Bloc<UserEvent, UserState> {
   final CreateUser createUser;
   final LoginUser loginUser;
-  final GetUser getUser;
-  final CreateProfile createProfile;
   final GetProfile getProfile;
+  final CreateProfile createProfile;
+  final UserRepository userRepository;
 
   UserBloc({
     required this.createUser,
     required this.loginUser,
-    required this.getUser,
-    required this.createProfile,
     required this.getProfile,
+    required this.createProfile,
+    required this.userRepository,
   }) : super(UserInitial()) {
-    on<CreateUserEvent>(_onCreateUser);
-    on<LoginUserEvent>(_onLoginUser);
-    on<GetUserEvent>(_onGetUser);
-    on<CreateProfileEvent>(_onCreateProfile);
-    on<GetProfileEvent>(_onGetProfile);
+    on<LoginRequested>(_onLoginRequested);
+    on<RegisterRequested>(_onRegisterRequested);
+    on<LogoutRequested>(_onLogoutRequested);
+    on<CheckAuthStatus>(_onCheckAuthStatus);
+    on<LoadUserProfile>(_onLoadUserProfile);
+    on<CreateUserProfile>(_onCreateUserProfile);
+    on<UpdateUserProfile>(_onUpdateUserProfile);
   }
 
-  Future<void> _onCreateUser(
-      CreateUserEvent event, Emitter<UserState> emit) async {
+  Future<void> _onLoginRequested(
+    LoginRequested event,
+    Emitter<UserState> emit,
+  ) async {
     emit(UserLoading());
     try {
-      final user =
-          await createUser(email: event.email, password: event.password);
-      emit(UserCreated(user: user));
-    } catch (e) {
-      emit(UserError(message: e.toString()));
-    }
-  }
-
-  Future<void> _onLoginUser(
-      LoginUserEvent event, Emitter<UserState> emit) async {
-    emit(UserLoading());
-    try {
-      final result =
-          await loginUser(email: event.email, password: event.password);
-      emit(UserLoggedIn(user: result['user'], token: result['token']));
-    } catch (e) {
-      emit(UserError(message: e.toString()));
-    }
-  }
-
-  Future<void> _onGetUser(GetUserEvent event, Emitter<UserState> emit) async {
-    emit(UserLoading());
-    try {
-      final user = await getUser(event.userId);
-      emit(UserLoaded(user: user));
-    } catch (e) {
-      emit(UserError(message: e.toString()));
-    }
-  }
-
-  Future<void> _onCreateProfile(
-      CreateProfileEvent event, Emitter<UserState> emit) async {
-    emit(UserLoading());
-    try {
-      final profile = await createProfile(
-        userId: event.userId,
-        age: event.age,
-        gender: event.gender,
-        height: event.height,
-        weight: event.weight,
-        activityLevel: event.activityLevel,
-        dietaryPreferences: event.dietaryPreferences,
-        allergies: event.allergies,
-        culturalPreferences: event.culturalPreferences,
-        healthGoals: event.healthGoals,
+      final result = await loginUser(
+        email: event.email,
+        password: event.password,
       );
-      emit(ProfileCreated(profile: profile));
+      emit(UserAuthenticated(
+        user: result.user,
+        token: result.token,
+      ));
     } catch (e) {
-      emit(UserError(message: e.toString()));
+      emit(UserError(e.toString()));
     }
   }
 
-  Future<void> _onGetProfile(
-      GetProfileEvent event, Emitter<UserState> emit) async {
+  Future<void> _onRegisterRequested(
+    RegisterRequested event,
+    Emitter<UserState> emit,
+  ) async {
+    emit(UserLoading());
+    try {
+      final result = await createUser(
+        email: event.email,
+        password: event.password,
+      );
+      emit(UserAuthenticated(
+        user: result.user,
+        token: result.token,
+      ));
+    } catch (e) {
+      emit(UserError(e.toString()));
+    }
+  }
+
+  Future<void> _onLogoutRequested(
+    LogoutRequested event,
+    Emitter<UserState> emit,
+  ) async {
+    try {
+      await userRepository.logout();
+      emit(UserUnauthenticated());
+    } catch (e) {
+      emit(UserError(e.toString()));
+    }
+  }
+
+  Future<void> _onCheckAuthStatus(
+    CheckAuthStatus event,
+    Emitter<UserState> emit,
+  ) async {
+    try {
+      final isLoggedIn = await userRepository.isLoggedIn();
+      if (isLoggedIn) {
+        final userId = await userRepository.getCurrentUserId();
+        if (userId != null) {
+          final user = await userRepository.getUser(userId);
+          emit(UserAuthenticated(
+            user: user,
+            token: '', // Token is stored securely, we don't need to expose it
+          ));
+        } else {
+          emit(UserUnauthenticated());
+        }
+      } else {
+        emit(UserUnauthenticated());
+      }
+    } catch (e) {
+      emit(UserUnauthenticated());
+    }
+  }
+
+  Future<void> _onLoadUserProfile(
+    LoadUserProfile event,
+    Emitter<UserState> emit,
+  ) async {
     emit(UserLoading());
     try {
       final profile = await getProfile(event.userId);
-      emit(ProfileLoaded(profile: profile));
+      emit(UserProfileLoaded(profile));
     } catch (e) {
-      emit(UserError(message: e.toString()));
+      emit(UserProfileError(e.toString()));
+    }
+  }
+
+  Future<void> _onCreateUserProfile(
+    CreateUserProfile event,
+    Emitter<UserState> emit,
+  ) async {
+    emit(UserLoading());
+    try {
+      final profile = await createProfile(
+        userId: event.profile.userId,
+        age: event.profile.age,
+        gender: event.profile.gender,
+        height: event.profile.height,
+        weight: event.profile.weight,
+        activityLevel: event.profile.activityLevel,
+        dietaryPreferences: event.profile.dietaryPreferences,
+        allergies: event.profile.allergies,
+        culturalPreferences: event.profile.culturalPreferences,
+        healthGoals: event.profile.healthGoals,
+      );
+      emit(UserProfileLoaded(profile));
+    } catch (e) {
+      emit(UserProfileError(e.toString()));
+    }
+  }
+
+  Future<void> _onUpdateUserProfile(
+    UpdateUserProfile event,
+    Emitter<UserState> emit,
+  ) async {
+    emit(UserLoading());
+    try {
+      final profile = await userRepository.updateProfile(event.profile);
+      emit(UserProfileLoaded(profile));
+    } catch (e) {
+      emit(UserProfileError(e.toString()));
     }
   }
 }

@@ -1,4 +1,3 @@
-import '../entities/user.dart';
 import '../repositories/user_repository.dart';
 
 class CreateUser {
@@ -6,7 +5,26 @@ class CreateUser {
 
   CreateUser(this.repository);
 
-  Future<User> call({required String email, required String password}) async {
-    return await repository.createUser(email: email, password: password);
+  Future<AuthResult> call({
+    required String email,
+    required String password,
+  }) async {
+    if (email.isEmpty || password.isEmpty) {
+      throw Exception('Email and password are required');
+    }
+
+    if (!_isValidEmail(email)) {
+      throw Exception('Please enter a valid email address');
+    }
+
+    if (password.length < 6) {
+      throw Exception('Password must be at least 6 characters long');
+    }
+
+    return await repository.register(email: email, password: password);
+  }
+
+  bool _isValidEmail(String email) {
+    return RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(email);
   }
 }

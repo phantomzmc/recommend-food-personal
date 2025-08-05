@@ -83,4 +83,34 @@ class UserProfileModel extends UserProfile {
       'updated_at': updatedAt.toIso8601String(),
     };
   }
+
+  UserProfileModel copyWith({
+    String? userId,
+    int? age,
+    String? gender,
+    double? height,
+    double? weight,
+    String? activityLevel,
+    List<String>? dietaryPreferences,
+    List<String>? allergies,
+    List<String>? culturalPreferences,
+    List<String>? healthGoals,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) {
+    return UserProfileModel(
+      userId: userId ?? this.userId,
+      age: age ?? this.age,
+      gender: gender ?? this.gender,
+      height: height ?? this.height,
+      weight: weight ?? this.weight,
+      activityLevel: activityLevel ?? this.activityLevel,
+      dietaryPreferences: dietaryPreferences ?? this.dietaryPreferences,
+      allergies: allergies ?? this.allergies,
+      culturalPreferences: culturalPreferences ?? this.culturalPreferences,
+      healthGoals: healthGoals ?? this.healthGoals,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
 }

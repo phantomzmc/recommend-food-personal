@@ -27,8 +27,7 @@ class FoodRepositoryImpl implements FoodRepository {
 
   @override
   Future<Food> getFood(String foodId) async {
-    return await remoteDataSource
-        .getFood(foodId);
+    return await remoteDataSource.getFood(foodId);
   }
 
   @override

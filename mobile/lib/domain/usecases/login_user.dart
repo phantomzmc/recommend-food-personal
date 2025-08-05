@@ -5,8 +5,22 @@ class LoginUser {
 
   LoginUser(this.repository);
 
-  Future<Map<String, dynamic>> call(
-      {required String email, required String password}) async {
-    return await repository.loginUser(email: email, password: password);
+  Future<AuthResult> call({
+    required String email,
+    required String password,
+  }) async {
+    if (email.isEmpty || password.isEmpty) {
+      throw Exception('Email and password are required');
+    }
+
+    if (!_isValidEmail(email)) {
+      throw Exception('Please enter a valid email address');
+    }
+
+    return await repository.login(email: email, password: password);
+  }
+
+  bool _isValidEmail(String email) {
+    return RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(email);
   }
 }

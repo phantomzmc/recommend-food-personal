@@ -1,10 +1,22 @@
 import '../entities/user.dart';
 
 abstract class UserRepository {
-  Future<User> createUser({required String email, required String password});
-  Future<Map<String, dynamic>> loginUser(
-      {required String email, required String password});
+  Future<AuthResult> register({
+    required String email,
+    required String password,
+  });
+
+  Future<AuthResult> login({
+    required String email,
+    required String password,
+  });
+
+  Future<void> logout();
+
+  Future<AuthResult> refreshToken();
+
   Future<User> getUser(String userId);
+
   Future<UserProfile> createProfile({
     required String userId,
     required int age,
@@ -17,5 +29,24 @@ abstract class UserRepository {
     required List<String> culturalPreferences,
     required List<String> healthGoals,
   });
+
   Future<UserProfile> getProfile(String userId);
+
+  Future<UserProfile> updateProfile(UserProfile profile);
+
+  Future<bool> isLoggedIn();
+
+  Future<String?> getCurrentUserId();
+}
+
+class AuthResult {
+  final User user;
+  final String token;
+  final String refreshToken;
+
+  AuthResult({
+    required this.user,
+    required this.token,
+    required this.refreshToken,
+  });
 }

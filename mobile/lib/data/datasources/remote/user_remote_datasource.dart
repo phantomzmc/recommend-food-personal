@@ -1,96 +1,165 @@
-import '../../../domain/entities/user.dart';
+import 'package:dio/dio.dart';
 import '../../models/user_model.dart';
-import 'api_client.dart';
+import '../../../domain/repositories/user_repository.dart';
 
 abstract class UserRemoteDataSource {
-  Future<UserModel> createUser(
-      {required String email, required String password});
-  Future<Map<String, dynamic>> loginUser(
-      {required String email, required String password});
-  Future<UserModel> getUser(String userId);
-  Future<UserProfileModel> createProfile({
-    required String userId,
-    required int age,
-    required String gender,
-    required double height,
-    required double weight,
-    required String activityLevel,
-    required List<String> dietaryPreferences,
-    required List<String> allergies,
-    required List<String> culturalPreferences,
-    required List<String> healthGoals,
+  Future<AuthResult> register({
+    required String email,
+    required String password,
   });
+
+  Future<AuthResult> login({
+    required String email,
+    required String password,
+  });
+
+  Future<AuthResult> refreshToken(String refreshToken);
+
+  Future<UserModel> getUser(String userId);
+
+  Future<UserProfileModel> createProfile(UserProfileModel profile);
+
   Future<UserProfileModel> getProfile(String userId);
+
+  Future<UserProfileModel> updateProfile(UserProfileModel profile);
 }
 
 class UserRemoteDataSourceImpl implements UserRemoteDataSource {
-  final ApiClient apiClient;
+  final Dio dio;
 
-  UserRemoteDataSourceImpl(this.apiClient);
+  UserRemoteDataSourceImpl({required this.dio});
 
   @override
-  Future<UserModel> createUser(
-      {required String email, required String password}) async {
-    final response = await apiClient.post('/users/register', data: {
-      'email': email,
-      'password': password,
-    });
+  Future<AuthResult> register({
+    required String email,
+    required String password,
+  }) async {
+    try {
+      final response = await dio.post(
+        '/auth/register',
+        data: {
+          'email': email,
+          'password': password,
+        },
+      );
 
-    return UserModel.fromJson(response.data['user']);
+      final user = UserModel.fromJson(response.data['user']);
+      return AuthResult(
+        user: user,
+        token: response.data['token'] ?? '',
+        refreshToken: response.data['refresh_token'] ?? '',
+      );
+    } on DioException catch (e) {
+      throw _handleError(e);
+    }
   }
 
   @override
-  Future<Map<String, dynamic>> loginUser(
-      {required String email, required String password}) async {
-    final response = await apiClient.post('/users/login', data: {
-      'email': email,
-      'password': password,
-    });
+  Future<AuthResult> login({
+    required String email,
+    required String password,
+  }) async {
+    try {
+      final response = await dio.post(
+        '/auth/login',
+        data: {
+          'email': email,
+          'password': password,
+        },
+      );
 
-    return {
-      'user': UserModel.fromJson(response.data['user']),
-      'token': response.data['token'],
-    };
+      final user = UserModel.fromJson(response.data['user']);
+      return AuthResult(
+        user: user,
+        token: response.data['token'],
+        refreshToken: response.data['refresh_token'],
+      );
+    } on DioException catch (e) {
+      throw _handleError(e);
+    }
+  }
+
+  @override
+  Future<AuthResult> refreshToken(String refreshToken) async {
+    try {
+      final response = await dio.post(
+        '/auth/refresh',
+        data: {
+          'refresh_token': refreshToken,
+        },
+      );
+
+      // For refresh, we don't get user data back, so we'll create a placeholder
+      final user = UserModel(
+        id: '',
+        email: '',
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      );
+
+      return AuthResult(
+        user: user,
+        token: response.data['token'],
+        refreshToken: response.data['refresh_token'],
+      );
+    } on DioException catch (e) {
+      throw _handleError(e);
+    }
   }
 
   @override
   Future<UserModel> getUser(String userId) async {
-    final response = await apiClient.get('/users/$userId');
-    return UserModel.fromJson(response.data);
+    try {
+      final response = await dio.get('/users/$userId');
+      return UserModel.fromJson(response.data);
+    } on DioException catch (e) {
+      throw _handleError(e);
+    }
   }
 
   @override
-  Future<UserProfileModel> createProfile({
-    required String userId,
-    required int age,
-    required String gender,
-    required double height,
-    required double weight,
-    required String activityLevel,
-    required List<String> dietaryPreferences,
-    required List<String> allergies,
-    required List<String> culturalPreferences,
-    required List<String> healthGoals,
-  }) async {
-    final response = await apiClient.post('/users/$userId/profile', data: {
-      'user_id': userId,
-      'age': age,
-      'gender': gender,
-      'height': height,
-      'weight': weight,
-      'activity_level': activityLevel,
-      'dietary_preferences': dietaryPreferences,
-      'allergies': allergies,
-      'cultural_preferences': culturalPreferences,
-      'health_goals': healthGoals,
-    });
-
-    return UserProfileModel.fromJson(response.data);
+  Future<UserProfileModel> createProfile(UserProfileModel profile) async {
+    try {
+      final response = await dio.post(
+        '/users/${profile.userId}/profile',
+        data: profile.toJson(),
+      );
+      return UserProfileModel.fromJson(response.data);
+    } on DioException catch (e) {
+      throw _handleError(e);
+    }
   }
 
   @override
   Future<UserProfileModel> getProfile(String userId) async {
-    final response = await apiClient.get('/users/$userId/profile');
-    return UserProfileModel.fromJson(response.data);
+    try {
+      final response = await dio.get('/users/$userId/profile');
+      return UserProfileModel.fromJson(response.data);
+    } on DioException catch (e) {
+      throw _handleError(e);
+    }
+  }
+
+  @override
+  Future<UserProfileModel> updateProfile(UserProfileModel profile) async {
+    try {
+      final response = await dio.put(
+        '/users/${profile.userId}/profile',
+        data: profile.toJson(),
+      );
+      return UserProfileModel.fromJson(response.data);
+    } on DioException catch (e) {
+      throw _handleError(e);
+    }
+  }
+
+  String _handleError(DioException e) {
+    if (e.response != null) {
+      final data = e.response!.data;
+      if (data is Map<String, dynamic> && data.containsKey('error')) {
+        return data['error'];
+      }
+    }
+    return 'Network error occurred';
   }
 }

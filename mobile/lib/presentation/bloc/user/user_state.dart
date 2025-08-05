@@ -12,56 +12,43 @@ class UserInitial extends UserState {}
 
 class UserLoading extends UserState {}
 
-class UserCreated extends UserState {
-  final User user;
-
-  const UserCreated({required this.user});
-
-  @override
-  List<Object> get props => [user];
-}
-
-class UserLoggedIn extends UserState {
+class UserAuthenticated extends UserState {
   final User user;
   final String token;
 
-  const UserLoggedIn({required this.user, required this.token});
+  const UserAuthenticated({
+    required this.user,
+    required this.token,
+  });
 
   @override
   List<Object> get props => [user, token];
 }
 
-class UserLoaded extends UserState {
-  final User user;
-
-  const UserLoaded({required this.user});
-
-  @override
-  List<Object> get props => [user];
-}
-
-class ProfileCreated extends UserState {
-  final UserProfile profile;
-
-  const ProfileCreated({required this.profile});
-
-  @override
-  List<Object> get props => [profile];
-}
-
-class ProfileLoaded extends UserState {
-  final UserProfile profile;
-
-  const ProfileLoaded({required this.profile});
-
-  @override
-  List<Object> get props => [profile];
-}
+class UserUnauthenticated extends UserState {}
 
 class UserError extends UserState {
   final String message;
 
-  const UserError({required this.message});
+  const UserError(this.message);
+
+  @override
+  List<Object> get props => [message];
+}
+
+class UserProfileLoaded extends UserState {
+  final UserProfile profile;
+
+  const UserProfileLoaded(this.profile);
+
+  @override
+  List<Object> get props => [profile];
+}
+
+class UserProfileError extends UserState {
+  final String message;
+
+  const UserProfileError(this.message);
 
   @override
   List<Object> get props => [message];
