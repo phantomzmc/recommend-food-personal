@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../bloc/food/food_bloc.dart';
 import '../bloc/food/food_event.dart';
 import '../bloc/food/food_state.dart';
+import 'meal_recommendations_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -109,18 +110,57 @@ class _HomePageState extends State<HomePage> {
               ),
             );
           }
-          return const Center(
-            child: Text(
-                'Welcome to Personalized Food!\nTap the button to get recommendations.'),
+          return Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.restaurant_menu,
+                  size: 80,
+                  color: Colors.grey[400],
+                ),
+                const SizedBox(height: 24),
+                Text(
+                  'Welcome to Personalized Food!',
+                  style: Theme.of(context).textTheme.headlineSmall,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Get personalized meal recommendations\nbased on your preferences',
+                  style: Theme.of(context).textTheme.bodyLarge,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 32),
+                ElevatedButton.icon(
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => const MealRecommendationsPage(),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.restaurant),
+                  label: const Text('Get Meal Recommendations'),
+                  style: ElevatedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 12,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           );
         },
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
-          context.read<FoodBloc>().add(const GetFoodRecommendationsEvent(
-                userId: '550e8400-e29b-41d4-a716-446655440001',
-                mealType: '',
-              ));
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => const MealRecommendationsPage(),
+            ),
+          );
         },
         tooltip: 'Get Recommendations',
         child: const Icon(Icons.restaurant),

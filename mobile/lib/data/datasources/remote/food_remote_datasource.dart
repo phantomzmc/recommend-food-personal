@@ -10,6 +10,14 @@ abstract class FoodRemoteDataSource {
   Future<List<FoodModel>> searchFoods(String query);
   Future<FoodModel> getFood(String foodId);
   Future<List<FoodModel>> getAllFoods();
+
+  Future<void> submitFeedback({
+    required String userId,
+    required String foodId,
+    required int rating,
+    String? comment,
+    required String mealType,
+  });
 }
 
 class FoodRemoteDataSourceImpl implements FoodRemoteDataSource {
@@ -57,5 +65,22 @@ class FoodRemoteDataSourceImpl implements FoodRemoteDataSource {
     final response = await apiClient.get('/foods');
     final List<dynamic> foodsJson = response.data['foods'];
     return foodsJson.map((json) => FoodModel.fromJson(json)).toList();
+  }
+
+  @override
+  Future<void> submitFeedback({
+    required String userId,
+    required String foodId,
+    required int rating,
+    String? comment,
+    required String mealType,
+  }) async {
+    await apiClient.post('/foods/feedback', data: {
+      'user_id': userId,
+      'food_id': foodId,
+      'rating': rating,
+      'comment': comment ?? '',
+      'meal_type': mealType,
+    });
   }
 }

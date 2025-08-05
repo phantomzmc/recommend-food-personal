@@ -16,7 +16,7 @@
   - Create simple profile management interface
   - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6_
 
-- [ ] MVP.3 Build basic food recommendation system
+- [x] MVP.3 Build basic food recommendation system
   - Create simple rule-based recommendation algorithm using user preferences
   - Implement basic food database with nutritional information
   - Build recommendation API endpoint that considers dietary restrictions

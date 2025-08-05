@@ -35,3 +35,22 @@ class SearchFoodsEvent extends FoodEvent {
   @override
   List<Object> get props => [query];
 }
+
+class SubmitFoodFeedbackEvent extends FoodEvent {
+  final String userId;
+  final String foodId;
+  final int rating;
+  final String? comment;
+  final String mealType;
+
+  const SubmitFoodFeedbackEvent({
+    required this.userId,
+    required this.foodId,
+    required this.rating,
+    this.comment,
+    required this.mealType,
+  });
+
+  @override
+  List<Object> get props => [userId, foodId, rating, mealType];
+}

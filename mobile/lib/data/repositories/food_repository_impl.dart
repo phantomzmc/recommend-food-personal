@@ -34,4 +34,21 @@ class FoodRepositoryImpl implements FoodRepository {
   Future<List<Food>> getAllFoods() async {
     return await remoteDataSource.getAllFoods();
   }
+
+  @override
+  Future<void> submitFeedback({
+    required String userId,
+    required String foodId,
+    required int rating,
+    String? comment,
+    required String mealType,
+  }) async {
+    return await remoteDataSource.submitFeedback(
+      userId: userId,
+      foodId: foodId,
+      rating: rating,
+      comment: comment,
+      mealType: mealType,
+    );
+  }
 }

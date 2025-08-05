@@ -57,3 +57,12 @@ class FoodError extends FoodState {
   @override
   List<Object> get props => [message];
 }
+
+class FoodFeedbackSubmitted extends FoodState {
+  final String message;
+
+  const FoodFeedbackSubmitted({required this.message});
+
+  @override
+  List<Object> get props => [message];
+}

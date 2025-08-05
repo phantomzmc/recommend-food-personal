@@ -18,6 +18,7 @@ import '../../domain/usecases/get_profile.dart';
 import '../../domain/usecases/login_user.dart';
 import '../../domain/usecases/get_food_recommendations.dart';
 import '../../domain/usecases/search_foods.dart';
+import '../../domain/usecases/submit_food_feedback.dart';
 import '../../presentation/bloc/food/food_bloc.dart';
 import '../../presentation/bloc/user/user_bloc.dart';
 
@@ -80,6 +81,7 @@ Future<void> initializeDependencies() async {
   sl.registerLazySingleton(() => GetFoodRecommendations(sl()));
   sl.registerLazySingleton(() => GetAllFoodRecommendations(sl()));
   sl.registerLazySingleton(() => SearchFoods(sl()));
+  sl.registerLazySingleton(() => SubmitFoodFeedback(sl()));
 
   // Blocs
   sl.registerFactory(
@@ -96,6 +98,7 @@ Future<void> initializeDependencies() async {
       getFoodRecommendations: sl(),
       getAllFoodRecommendations: sl(),
       searchFoods: sl(),
+      submitFoodFeedback: sl(),
     ),
   );
 }

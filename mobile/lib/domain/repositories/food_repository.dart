@@ -9,4 +9,12 @@ abstract class FoodRepository {
   Future<List<Food>> searchFoods(String query);
   Future<Food> getFood(String foodId);
   Future<List<Food>> getAllFoods();
+
+  Future<void> submitFeedback({
+    required String userId,
+    required String foodId,
+    required int rating,
+    String? comment,
+    required String mealType,
+  });
 }
