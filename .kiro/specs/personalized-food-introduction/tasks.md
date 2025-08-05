@@ -9,7 +9,7 @@
   - Create basic API endpoints for user management and food recommendations
   - _Requirements: 1.1, 1.6, 2.1, 4.1_
 
-- [ ] MVP.2 Implement core user authentication
+- [x] MVP.2 Implement core user authentication
   - Create user registration and login with JWT authentication
   - Build basic user profile setup (age, gender, dietary preferences, allergies)
   - Implement secure token storage in mobile app
